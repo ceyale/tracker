@@ -1,0 +1,8 @@
+{
+  "crypto": ["bitcoin", "ethereum", "solana"],
+  "stocks": ["AAPL", "TSLA", "MSFT"],
+  "check_interval_seconds": 60,
+  "alert_threshold_percent": 3.0,
+  "vs_currency": "eur",
+  "state_file": "tracker_state.json"
+}

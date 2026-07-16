@@ -1,0 +1,634 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tracker — Krypto- & Aktien-Überwachung</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0B0E11;
+    --surface: #12161B;
+    --surface-2: #181D24;
+    --border: #232830;
+    --text: #E8EAED;
+    --muted: #7A828E;
+    --gain: #4ADE80;
+    --loss: #F87171;
+    --amber: #C9A876;
+    --mono: 'IBM Plex Mono', monospace;
+    --body: 'Inter', sans-serif;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--body);
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  a { color: inherit; }
+
+  /* ---------- Ticker Tape (Signature Element) ---------- */
+  .ticker-wrap {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    overflow: hidden;
+    white-space: nowrap;
+    padding: 10px 0;
+  }
+
+  .ticker {
+    display: inline-block;
+    font-family: var(--mono);
+    font-size: 14px;
+    animation: scroll-left 40s linear infinite;
+  }
+
+  .ticker span {
+    margin-right: 40px;
+  }
+
+  .up { color: var(--gain); }
+  .down { color: var(--loss); }
+
+  @keyframes scroll-left {
+    0% { transform: translateX(0); }
+    100% { transform: translateX(-50%); }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .ticker { animation: none; }
+  }
+
+  /* ---------- Layout ---------- */
+  header.hero {
+    max-width: 880px;
+    margin: 0 auto;
+    padding: 100px 24px 64px;
+  }
+
+  .eyebrow {
+    font-family: var(--mono);
+    font-size: 13px;
+    color: var(--muted);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    margin-bottom: 20px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .eyebrow::before {
+    content: '';
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--muted);
+    display: inline-block;
+  }
+
+  h1 {
+    font-family: var(--mono);
+    font-size: clamp(32px, 5.5vw, 56px);
+    font-weight: 600;
+    line-height: 1.15;
+    letter-spacing: -0.01em;
+    margin-bottom: 24px;
+  }
+
+  h1 .highlight { color: var(--muted); font-weight: 400; }
+
+  .lede {
+    font-size: 18px;
+    color: var(--muted);
+    max-width: 560px;
+    margin-bottom: 40px;
+  }
+
+  .cta-row {
+    display: flex;
+    gap: 14px;
+    flex-wrap: wrap;
+  }
+
+  .btn {
+    font-family: var(--mono);
+    font-size: 14px;
+    font-weight: 600;
+    padding: 14px 24px;
+    border-radius: 6px;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    transition: transform 0.15s ease, background 0.15s ease;
+  }
+
+  .btn-primary {
+    background: var(--text);
+    color: var(--bg);
+  }
+
+  .btn-primary:hover { transform: translateY(-2px); }
+
+  .btn-secondary {
+    background: transparent;
+    color: var(--text);
+    border: 1px solid var(--border);
+  }
+
+  .btn-secondary:hover {
+    border-color: var(--muted);
+    transform: translateY(-2px);
+  }
+
+  /* ---------- Sections ---------- */
+  section {
+    max-width: 880px;
+    margin: 0 auto;
+    padding: 64px 24px;
+    border-top: 1px solid var(--border);
+  }
+
+  .section-label {
+    font-family: var(--mono);
+    font-size: 13px;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    margin-bottom: 32px;
+  }
+
+  .feature-list {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .feature-row {
+    display: flex;
+    align-items: baseline;
+    gap: 24px;
+    padding: 22px 0;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .feature-row:first-child { border-top: 1px solid var(--border); }
+
+  .feature-row h3 {
+    font-family: var(--mono);
+    font-size: 15px;
+    color: var(--text);
+    min-width: 160px;
+    flex-shrink: 0;
+  }
+
+  .feature-row p {
+    font-size: 14px;
+    color: var(--muted);
+  }
+
+  @media (max-width: 560px) {
+    .feature-row {
+      flex-direction: column;
+      gap: 6px;
+    }
+    .feature-row h3 { min-width: unset; }
+  }
+
+  /* ---------- Code Block ---------- */
+  .code-block {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    overflow: hidden;
+    margin-top: 24px;
+  }
+
+  .code-header {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--border);
+    background: var(--surface-2);
+  }
+
+  .dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+  }
+
+  .dot.red { background: #FF5F56; }
+  .dot.yellow { background: #FFBD2E; }
+  .dot.green { background: #27C93F; }
+
+  .code-body {
+    padding: 20px 24px;
+    font-family: var(--mono);
+    font-size: 13.5px;
+    overflow-x: auto;
+  }
+
+  .code-body .comment { color: var(--muted); }
+  .code-body .key { color: var(--text); }
+  .code-body .string { color: var(--muted); }
+
+  pre { white-space: pre; }
+
+  /* ---------- Lookup ---------- */
+  .lookup-row {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .lookup-input-wrap {
+    position: relative;
+    flex: 1;
+    min-width: 240px;
+  }
+
+  .lookup-row input {
+    font-family: var(--mono);
+    font-size: 14px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    color: var(--text);
+    padding: 12px 16px;
+    width: 100%;
+  }
+
+  .lookup-row input:focus {
+    outline: none;
+    border-color: var(--muted);
+  }
+
+  .lookup-row input::placeholder { color: var(--muted); }
+
+  .suggestions {
+    position: absolute;
+    top: calc(100% + 6px);
+    left: 0;
+    right: 0;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    overflow: hidden;
+    z-index: 10;
+    display: none;
+  }
+
+  .suggestions.open { display: block; }
+
+  .suggestion-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 10px 16px;
+    cursor: pointer;
+    border-bottom: 1px solid var(--border);
+    font-family: var(--mono);
+    font-size: 13.5px;
+  }
+
+  .suggestion-item:last-child { border-bottom: none; }
+
+  .suggestion-item:hover,
+  .suggestion-item.active {
+    background: var(--surface-2);
+  }
+
+  .suggestion-name {
+    color: var(--text);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .suggestion-tag {
+    font-size: 11px;
+    color: var(--muted);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 2px 6px;
+    flex-shrink: 0;
+    text-transform: uppercase;
+  }
+
+  .lookup-result {
+    margin-top: 20px;
+    font-family: var(--mono);
+    font-size: 15px;
+    min-height: 24px;
+    color: var(--muted);
+  }
+
+  .lookup-result .price {
+    color: var(--text);
+    font-size: 22px;
+    font-weight: 600;
+  }
+
+  footer {
+    max-width: 880px;
+    margin: 0 auto;
+    padding: 40px 24px 80px;
+    border-top: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 16px;
+  }
+
+  footer p {
+    font-family: var(--mono);
+    font-size: 13px;
+    color: var(--muted);
+  }
+
+  footer a {
+    text-decoration: none;
+    border-bottom: 1px solid var(--border);
+  }
+
+  footer a:hover { border-color: var(--muted); }
+</style>
+</head>
+<body>
+
+  <div class="ticker-wrap">
+    <div class="ticker" id="ticker">
+      <span class="up">BTC ▲ 2.34%</span>
+      <span class="down">ETH ▼ 1.12%</span>
+      <span class="up">AAPL ▲ 0.87%</span>
+      <span class="down">TSLA ▼ 3.05%</span>
+      <span class="up">SOL ▲ 4.21%</span>
+      <span class="up">MSFT ▲ 0.42%</span>
+      <span class="down">BTC ▼ 0.88%</span>
+      <span class="up">ETH ▲ 1.76%</span>
+      <span class="up">AAPL ▲ 0.87%</span>
+      <span class="down">TSLA ▼ 3.05%</span>
+      <span class="up">SOL ▲ 4.21%</span>
+      <span class="up">MSFT ▲ 0.42%</span>
+    </div>
+  </div>
+
+  <header class="hero">
+    <div class="eyebrow">Läuft im Hintergrund</div>
+    <h1>Verpasse keine<br>Kursbewegung <span class="highlight">mehr.</span></h1>
+    <p class="lede">
+      Ein Python-Skript, das Krypto- und Aktienkurse überwacht und dich per
+      Desktop-Benachrichtigung warnt, sobald sich etwas stark bewegt.
+      Kein Dashboard, kein Abo, kein Browser-Tab &mdash; läuft einfach nebenbei.
+    </p>
+    <div class="cta-row">
+      <a class="btn btn-primary" href="https://github.com/DEINUSERNAME/tracker">GitHub ansehen</a>
+    </div>
+  </header>
+
+  <section>
+    <div class="section-label">Was es macht</div>
+    <div class="feature-list">
+      <div class="feature-row">
+        <h3>Live-Preise</h3>
+        <p>Fragt Krypto-Kurse über CoinGecko und Aktienkurse über yfinance ab &mdash; ganz ohne API-Key.</p>
+      </div>
+      <div class="feature-row">
+        <h3>Desktop-Alarm</h3>
+        <p>Meldet sich nur, wenn sich ein Kurs über deiner Schwelle bewegt &mdash; still, wenn nichts passiert.</p>
+      </div>
+      <div class="feature-row">
+        <h3>Eigene Watchlist</h3>
+        <p>Beliebig viele Coins und Ticker eintragen, Intervall und Schwellenwert frei einstellen.</p>
+      </div>
+      <div class="feature-row">
+        <h3>Merkt sich den Stand</h3>
+        <p>Speichert den letzten Preis lokal, damit auch nach einem Neustart korrekt verglichen wird.</p>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="section-label">Preis abrufen</div>
+    <p style="font-size:14px; color:var(--muted); margin-bottom:20px;">
+      Krypto-ID eingeben (z.&nbsp;B. <code style="font-family:var(--mono); color:var(--text);">bitcoin</code>,
+      <code style="font-family:var(--mono); color:var(--text);">ethereum</code>,
+      <code style="font-family:var(--mono); color:var(--text);">solana</code>) und aktuellen Preis abrufen.
+    </p>
+    <p style="font-size:14px; color:var(--muted); margin-bottom:20px;">
+      Namen oder Symbol eingeben (z.&nbsp;B. <code style="font-family:var(--mono); color:var(--text);">bitcoin</code>
+      oder <code style="font-family:var(--mono); color:var(--text);">Apple</code>) &mdash; Krypto und Aktien werden vorgeschlagen.
+    </p>
+    <div class="lookup-row">
+      <div class="lookup-input-wrap">
+        <input type="text" id="lookup-input" placeholder="z.B. bitcoin oder Apple" autocomplete="off">
+        <div class="suggestions" id="suggestions"></div>
+      </div>
+    </div>
+    <div class="lookup-result" id="lookup-result"></div>
+  </section>
+
+  <section id="start">
+    <div class="section-label">Konfiguration</div>
+
+    <div class="code-block">
+      <div class="code-header">
+        <div class="dot red"></div>
+        <div class="dot yellow"></div>
+        <div class="dot green"></div>
+      </div>
+      <div class="code-body">
+<pre><span class="comment"># tracker.py</span>
+CONFIG = {
+    <span class="key">"crypto"</span>: [<span class="string">"bitcoin"</span>, <span class="string">"ethereum"</span>, <span class="string">"solana"</span>],
+    <span class="key">"stocks"</span>: [<span class="string">"AAPL"</span>, <span class="string">"TSLA"</span>, <span class="string">"MSFT"</span>],
+    <span class="key">"check_interval_seconds"</span>: 60,
+    <span class="key">"alert_threshold_percent"</span>: 3.0,
+    <span class="key">"vs_currency"</span>: <span class="string">"eur"</span>,
+}</pre>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <p>Krypto- &amp; Aktien-Tracker &mdash; Python-Skript</p>
+    <p><a href="https://github.com/DEINUSERNAME/tracker">github.com/DEINUSERNAME/tracker</a></p>
+  </footer>
+
+  <script>
+    // Ticker-Tape duplizieren für nahtlose Endlosschleife
+    const ticker = document.getElementById('ticker');
+    ticker.innerHTML += ticker.innerHTML;
+
+    // ---------- Autocomplete + Preis-Lookup (Krypto & Aktien) ----------
+    const lookupInput = document.getElementById('lookup-input');
+    const suggestionsBox = document.getElementById('suggestions');
+    const lookupResult = document.getElementById('lookup-result');
+
+    let debounceTimer = null;
+    let currentSuggestions = [];
+    let activeIndex = -1;
+
+    function debounce(fn, delay) {
+      return (...args) => {
+        clearTimeout(debounceTimer);
+        debounceTimer = setTimeout(() => fn(...args), delay);
+      };
+    }
+
+    async function fetchCryptoSuggestions(query) {
+      try {
+        const res = await fetch(`https://api.coingecko.com/api/v3/search?query=${encodeURIComponent(query)}`);
+        const data = await res.json();
+        return (data.coins || []).slice(0, 4).map(c => ({
+          label: c.name,
+          sub: c.symbol.toUpperCase(),
+          type: 'crypto',
+          value: c.id
+        }));
+      } catch (e) {
+        return [];
+      }
+    }
+
+    async function fetchStockSuggestions(query) {
+      try {
+        const res = await fetch(`https://query1.finance.yahoo.com/v1/finance/search?q=${encodeURIComponent(query)}`);
+        const data = await res.json();
+        return (data.quotes || [])
+          .filter(q => q.symbol && (q.quoteType === 'EQUITY' || q.quoteType === 'ETF'))
+          .slice(0, 4)
+          .map(q => ({
+            label: q.shortname || q.longname || q.symbol,
+            sub: q.symbol,
+            type: 'stock',
+            value: q.symbol
+          }));
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function renderSuggestions(items) {
+      currentSuggestions = items;
+      activeIndex = -1;
+
+      if (!items.length) {
+        suggestionsBox.classList.remove('open');
+        suggestionsBox.innerHTML = '';
+        return;
+      }
+
+      suggestionsBox.innerHTML = items.map((item, i) => `
+        <div class="suggestion-item" data-index="${i}">
+          <span class="suggestion-name">${item.label}</span>
+          <span class="suggestion-tag">${item.type === 'crypto' ? 'Krypto · ' + item.sub : 'Aktie · ' + item.sub}</span>
+        </div>
+      `).join('');
+      suggestionsBox.classList.add('open');
+
+      suggestionsBox.querySelectorAll('.suggestion-item').forEach(el => {
+        el.addEventListener('click', () => {
+          const item = currentSuggestions[parseInt(el.dataset.index, 10)];
+          selectSuggestion(item);
+        });
+      });
+    }
+
+    async function updateSuggestions(query) {
+      if (query.length < 2) {
+        renderSuggestions([]);
+        return;
+      }
+      const [cryptoResults, stockResults] = await Promise.all([
+        fetchCryptoSuggestions(query),
+        fetchStockSuggestions(query)
+      ]);
+      renderSuggestions([...cryptoResults, ...stockResults]);
+    }
+
+    const debouncedUpdate = debounce(updateSuggestions, 300);
+
+    lookupInput.addEventListener('input', (e) => {
+      debouncedUpdate(e.target.value.trim());
+    });
+
+    lookupInput.addEventListener('keydown', (e) => {
+      if (!currentSuggestions.length) return;
+
+      if (e.key === 'ArrowDown') {
+        e.preventDefault();
+        activeIndex = Math.min(activeIndex + 1, currentSuggestions.length - 1);
+        highlightActive();
+      } else if (e.key === 'ArrowUp') {
+        e.preventDefault();
+        activeIndex = Math.max(activeIndex - 1, 0);
+        highlightActive();
+      } else if (e.key === 'Enter') {
+        if (activeIndex >= 0) {
+          selectSuggestion(currentSuggestions[activeIndex]);
+        }
+      } else if (e.key === 'Escape') {
+        renderSuggestions([]);
+      }
+    });
+
+    function highlightActive() {
+      suggestionsBox.querySelectorAll('.suggestion-item').forEach((el, i) => {
+        el.classList.toggle('active', i === activeIndex);
+      });
+    }
+
+    document.addEventListener('click', (e) => {
+      if (!e.target.closest('.lookup-input-wrap')) {
+        renderSuggestions([]);
+      }
+    });
+
+    async function selectSuggestion(item) {
+      lookupInput.value = `${item.label} (${item.sub})`;
+      renderSuggestions([]);
+      lookupResult.textContent = 'Lade...';
+
+      if (item.type === 'crypto') {
+        try {
+          const res = await fetch(`https://api.coingecko.com/api/v3/simple/price?ids=${item.value}&vs_currencies=eur`);
+          const data = await res.json();
+          if (data[item.value] && data[item.value].eur !== undefined) {
+            lookupResult.innerHTML = `${item.label} &mdash; <span class="price">${data[item.value].eur.toLocaleString('de-DE')} €</span>`;
+          } else {
+            lookupResult.textContent = 'Preis nicht verfügbar.';
+          }
+        } catch (e) {
+          lookupResult.textContent = 'Preis konnte nicht geladen werden.';
+        }
+      } else {
+        try {
+          const res = await fetch(`https://query1.finance.yahoo.com/v8/finance/chart/${item.value}`);
+          const data = await res.json();
+          const meta = data.chart && data.chart.result && data.chart.result[0] && data.chart.result[0].meta;
+          if (meta && meta.regularMarketPrice !== undefined) {
+            lookupResult.innerHTML = `${item.label} &mdash; <span class="price">${meta.regularMarketPrice.toLocaleString('de-DE')} ${meta.currency || ''}</span>`;
+          } else {
+            lookupResult.textContent = 'Preis nicht verfügbar.';
+          }
+        } catch (e) {
+          lookupResult.textContent = 'Preis konnte nicht geladen werden.';
+        }
+      }
+    }
+  </script>
+
+</body>
+</html>

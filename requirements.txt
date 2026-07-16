@@ -1,0 +1,3 @@
+requests>=2.31.0
+yfinance>=0.2.36
+plyer>=2.1.0
